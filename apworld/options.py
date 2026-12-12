@@ -350,6 +350,7 @@ class TrapItemWeights(OptionCounter, CivVOption):
 
 
 class DeathLink(_DeathLink, CivVOption):
+    __doc__ = _DeathLink.__doc__
     civv_option_group = CivVOptionGroups.death_link
 
 
