@@ -343,9 +343,10 @@ class CivVClient:
                     await self.ctx.send_msgs([{"cmd": "StatusUpdate", "status": ClientStatus.CLIENT_GOAL}])
                     self.ctx.has_achieved_victory = True
 
-                # If a death link was triggered
+                # If a death link was triggered, send if death links can currently be sent
                 case "death":
-                    await self.ctx.send_death(f"{self.ctx.auth}{value}")
+                    if self.ctx.can_send_death_link:
+                        await self.ctx.send_death(f"{self.ctx.auth}{value}")
 
                 # All other cases are location types
                 case _:
@@ -357,6 +358,9 @@ class CivVClient:
                          ]
                     )
                     self.ctx.sent_locations[key].update(locations_to_send)
+
+        # Make player able to send death links again
+        self.ctx.can_send_death_link = True
 
     async def _perform_sync(self, location_table: dict[str, Any]) -> None:
         """
@@ -420,8 +424,10 @@ class CivVClient:
 
         """
 
-        # Process all queued death links
+        # Process all queued death links. If at least one death link was received, prevent death links from sending
+        # until after the next time the push table is processed
         while self.ctx.queued_death_links:
+            self.ctx.can_send_death_link = False
             effect = self.ctx.death_link_effect_list[random.randint(0, self.ctx.n_death_links_effects-1)]
             await self.tuner.send_death_link(effect.type, effect.amount, self.ctx.queued_death_links.pop(0))
 

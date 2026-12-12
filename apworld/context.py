@@ -45,6 +45,8 @@ class CivVContext(CommonContext):
     "List of possible death link effects"
     n_death_links_effects: int = 0
     "Number of death link effects"
+    can_send_death_link: bool = True
+    "Whether the player can currently send death links"
     has_achieved_victory: bool = False
     "Whether the player has achieved victory yet"
     slot_data: CivVSlotData
